@@ -15,14 +15,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 const subNavItems = [
   { href: "/sub/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -94,41 +87,32 @@ export default function AppLayout({ children, isAdmin = false }: AppLayoutProps)
           })}
         </nav>
 
-        {/* User */}
-        <div className="p-4 border-t border-sidebar-border">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                data-testid="user-menu-trigger"
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-sidebar-accent transition-colors"
-              >
-                <Avatar className="w-8 h-8 flex-shrink-0">
-                  <AvatarImage src={user?.imageUrl} />
-                  <AvatarFallback className="text-xs bg-sidebar-primary text-white">
-                    {user?.firstName?.[0]}{user?.lastName?.[0]}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0 text-left">
-                  <p className="text-sidebar-foreground text-sm font-medium truncate">
-                    {user?.firstName} {user?.lastName}
-                  </p>
-                  <p className="text-sidebar-foreground/50 text-xs truncate">
-                    {user?.primaryEmailAddress?.emailAddress}
-                  </p>
-                </div>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem
-                data-testid="sign-out-button"
-                onClick={() => signOut({ redirectUrl: "/" })}
-                className="text-destructive focus:text-destructive cursor-pointer"
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        {/* User + logout */}
+        <div className="p-4 border-t border-sidebar-border space-y-2">
+          <div className="flex items-center gap-3 px-3 py-2">
+            <Avatar className="w-8 h-8 flex-shrink-0">
+              <AvatarImage src={user?.imageUrl} />
+              <AvatarFallback className="text-xs bg-sidebar-primary text-white">
+                {user?.firstName?.[0]}{user?.lastName?.[0]}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <p className="text-sidebar-foreground text-sm font-medium truncate">
+                {user?.firstName} {user?.lastName}
+              </p>
+              <p className="text-sidebar-foreground/50 text-xs truncate">
+                {user?.primaryEmailAddress?.emailAddress}
+              </p>
+            </div>
+          </div>
+          <button
+            data-testid="sign-out-button"
+            onClick={() => signOut({ redirectUrl: "/" })}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign out
+          </button>
         </div>
       </div>
 

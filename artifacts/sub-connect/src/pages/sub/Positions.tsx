@@ -26,6 +26,7 @@ import { MapPin, Clock, BookOpen, Search, Filter, Calendar, GraduationCap } from
 const SUBJECTS = [
   "All", "Math", "English", "Science", "History", "Art", "Music", "PE",
   "Biology", "Chemistry", "Physics", "Spanish", "French", "Computer Science",
+  "Special Education",
 ];
 
 export default function SubPositions() {

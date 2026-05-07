@@ -13,13 +13,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Star, X, Plus } from "lucide-react";
+import { Star, X, Plus, BadgeCheck } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
 
 const SUBJECTS = [
   "Math", "English", "Science", "History", "Art", "Music", "PE",
   "Biology", "Chemistry", "Physics", "Spanish", "French", "Computer Science",
-  "Economics", "Psychology", "Sociology", "Geography",
+  "Economics", "Psychology", "Sociology", "Geography", "Special Education",
 ];
 
 const profileSchema = z.object({
@@ -40,6 +41,7 @@ export default function SubProfile() {
   const qc = useQueryClient();
   const [subjects, setSubjects] = useState<string[]>([]);
   const [customSubject, setCustomSubject] = useState("");
+  const [hasSubCredential, setHasSubCredential] = useState(false);
 
   const form = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
@@ -57,6 +59,7 @@ export default function SubProfile() {
         imageUrl: profile.imageUrl ?? "",
       });
       setSubjects(profile.subjects ?? []);
+      setHasSubCredential(profile.hasSubCredential ?? false);
     }
   }, [profile]);
 
@@ -66,6 +69,7 @@ export default function SubProfile() {
         data: {
           ...data,
           subjects,
+          hasSubCredential,
           phone: data.phone || undefined,
           bio: data.bio || undefined,
           imageUrl: data.imageUrl || undefined,
@@ -176,6 +180,28 @@ export default function SubProfile() {
               <div>
                 <Label htmlFor="bio" className="text-sm font-medium">Bio</Label>
                 <Textarea id="bio" data-testid="input-bio" className="mt-1.5 resize-none" rows={3} placeholder="Tell schools about your experience and teaching style..." {...form.register("bio")} />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Substitute Credential */}
+          <Card className="border-border">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <BadgeCheck className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Substitute Credential</p>
+                    <p className="text-xs text-muted-foreground">I hold a valid substitute teaching credential</p>
+                  </div>
+                </div>
+                <Switch
+                  data-testid="switch-has-sub-credential"
+                  checked={hasSubCredential}
+                  onCheckedChange={setHasSubCredential}
+                />
               </div>
             </CardContent>
           </Card>

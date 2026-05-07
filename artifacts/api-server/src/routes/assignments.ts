@@ -26,12 +26,19 @@ async function buildAssignment(a: typeof assignmentsTable.$inferSelect) {
   const totalRatings = ratingRows.length;
   const averageRating = totalRatings > 0 ? ratingRows.reduce((acc, r) => acc + r.stars, 0) / totalRatings : null;
 
-  const [posAssignment] = await db.select().from(assignmentsTable).where(eq(assignmentsTable.positionId, a.positionId));
+  const [activeAssignment] = await db
+    .select()
+    .from(assignmentsTable)
+    .where(and(eq(assignmentsTable.positionId, a.positionId), eq(assignmentsTable.status, "active")));
   let assignedSubId: number | null = null;
   let assignedSubName: string | null = null;
-  if (posAssignment && sub) {
-    assignedSubId = sub.id;
-    assignedSubName = `${sub.firstName} ${sub.lastName}`;
+  if (activeAssignment) {
+    const activeSub = activeAssignment.subId === a.subId ? sub :
+      (await db.select().from(subsTable).where(eq(subsTable.id, activeAssignment.subId)))[0] ?? null;
+    if (activeSub) {
+      assignedSubId = activeSub.id;
+      assignedSubName = `${activeSub.firstName} ${activeSub.lastName}`;
+    }
   }
 
   return {
@@ -61,7 +68,7 @@ async function buildAssignment(a: typeof assignmentsTable.$inferSelect) {
 }
 
 // GET /assignments
-router.get("/assignments", requireAuth, async (req, res): Promise<void> => {
+router.get("/assignments", requireAdmin, async (req, res): Promise<void> => {
   const params = ListAssignmentsQueryParams.safeParse(req.query);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -88,31 +95,41 @@ router.post("/assignments", requireAdmin, async (req, res): Promise<void> => {
 
   const userId = getUserId(req);
 
-  const [pos] = await db.select().from(positionsTable).where(eq(positionsTable.id, parsed.data.positionId));
-  if (!pos) {
-    res.status(404).json({ error: "Position not found" });
-    return;
-  }
-  if (pos.status !== "open") {
-    res.status(400).json({ error: "Position is not open" });
-    return;
-  }
-
   const [sub] = await db.select().from(subsTable).where(eq(subsTable.id, parsed.data.subId));
   if (!sub) {
     res.status(404).json({ error: "Sub not found" });
     return;
   }
 
-  const [assignment] = await db.insert(assignmentsTable).values({
-    positionId: parsed.data.positionId,
-    subId: parsed.data.subId,
-    status: "active",
-    assignedBy: userId,
-    notes: parsed.data.notes ?? null,
-  }).returning();
+  let pos: typeof positionsTable.$inferSelect;
+  let assignment: typeof assignmentsTable.$inferSelect;
 
-  await db.update(positionsTable).set({ status: "filled", updatedAt: new Date() }).where(eq(positionsTable.id, pos.id));
+  try {
+    ({ pos, assignment } = await db.transaction(async (tx) => {
+      const [locked] = await tx
+        .select()
+        .from(positionsTable)
+        .where(eq(positionsTable.id, parsed.data.positionId))
+        .for("update");
+      if (!locked) throw Object.assign(new Error("Position not found"), { status: 404 });
+      if (locked.status !== "open") throw Object.assign(new Error("Position is not open"), { status: 400 });
+
+      const [ins] = await tx.insert(assignmentsTable).values({
+        positionId: locked.id,
+        subId: parsed.data.subId,
+        status: "active",
+        assignedBy: userId,
+        notes: parsed.data.notes ?? null,
+      }).returning();
+
+      await tx.update(positionsTable).set({ status: "filled", updatedAt: new Date() }).where(eq(positionsTable.id, locked.id));
+
+      return { pos: locked, assignment: ins };
+    }));
+  } catch (err: any) {
+    res.status(err.status ?? 500).json({ error: err.message });
+    return;
+  }
 
   await notifySubAssigned({
     subEmail: sub.email,

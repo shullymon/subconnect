@@ -22,6 +22,7 @@ export interface SubProfile {
   /** @nullable */
   imageUrl: string | null;
   subjects: string[];
+  hasSubCredential: boolean;
   isActive: boolean;
   /** @nullable */
   averageRating: number | null;
@@ -38,6 +39,7 @@ export interface UpsertSubProfileBody {
   bio?: string;
   imageUrl?: string;
   subjects?: string[];
+  hasSubCredential?: boolean;
 }
 
 export interface Availability {

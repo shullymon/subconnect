@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser, useAuth } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, useLocation, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
@@ -100,6 +101,15 @@ function SignUpPage() {
   );
 }
 
+function ClerkTokenBridge() {
+  const { getToken } = useAuth();
+  useEffect(() => {
+    setAuthTokenGetter(() => getToken());
+    return () => setAuthTokenGetter(null);
+  }, [getToken]);
+  return null;
+}
+
 function ClerkQueryClientCacheInvalidator() {
   const { addListener } = useClerk();
   const qc = useQueryClient();
@@ -123,10 +133,10 @@ function HomeRedirect() {
   return (
     <>
       <Show when="signed-in">
-        {user?.publicMetadata?.role === "admin" ? (
-          <Redirect to="/admin/dashboard" />
-        ) : (
+        {user?.publicMetadata?.role === "sub" ? (
           <Redirect to="/sub/dashboard" />
+        ) : (
+          <Redirect to="/admin/dashboard" />
         )}
       </Show>
       <Show when="signed-out">
@@ -145,6 +155,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   );
 }
 
+
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
   return (
@@ -162,6 +173,7 @@ function ClerkProviderWithRoutes() {
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
       <QueryClientProvider client={queryClient}>
+        <ClerkTokenBridge />
         <ClerkQueryClientCacheInvalidator />
         <TooltipProvider>
           <Switch>

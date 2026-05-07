@@ -15,7 +15,8 @@ export default function SubDashboard() {
   const { data: openPositions } = useListPositions({ status: "open" });
 
   const upcomingAssignments = assignments?.filter((a) => a.status === "active") ?? [];
-  const recentCompleted = assignments?.filter((a) => a.status === "completed").slice(0, 3) ?? [];
+  const completedAssignments = assignments?.filter((a) => a.status === "completed") ?? [];
+  const recentCompleted = completedAssignments.slice(0, 3);
 
   const statusColor: Record<string, string> = {
     active: "bg-blue-100 text-blue-700",
@@ -61,7 +62,7 @@ export default function SubDashboard() {
             },
             {
               label: "Completed",
-              value: recentCompleted.length,
+              value: completedAssignments.length,
               icon: ClipboardList,
               color: "text-green-600",
               bg: "bg-green-50",

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { db, positionsTable, subsTable, assignmentsTable } from "@workspace/db";
 import {
   ListPositionsQueryParams,
@@ -27,7 +27,7 @@ async function positionWithAssignedSub(pos: typeof positionsTable.$inferSelect) 
   const [assignment] = await db
     .select()
     .from(assignmentsTable)
-    .where(eq(assignmentsTable.positionId, pos.id));
+    .where(and(eq(assignmentsTable.positionId, pos.id), eq(assignmentsTable.status, "active")));
 
   if (assignment) {
     const [sub] = await db
@@ -177,35 +177,35 @@ router.post("/positions/:id/self-assign", requireAuth, async (req, res): Promise
     return;
   }
 
-  const [pos] = await db
-    .select()
-    .from(positionsTable)
-    .where(eq(positionsTable.id, params.data.id));
+  let pos: typeof positionsTable.$inferSelect;
+  let assignment: typeof assignmentsTable.$inferSelect;
 
-  if (!pos) {
-    res.status(404).json({ error: "Position not found" });
+  try {
+    ({ pos, assignment } = await db.transaction(async (tx) => {
+      const [locked] = await tx
+        .select()
+        .from(positionsTable)
+        .where(eq(positionsTable.id, params.data.id))
+        .for("update");
+      if (!locked) throw Object.assign(new Error("Position not found"), { status: 404 });
+      if (locked.status !== "open") throw Object.assign(new Error("Position is not open"), { status: 400 });
+
+      const [ins] = await tx
+        .insert(assignmentsTable)
+        .values({ positionId: locked.id, subId: sub.id, status: "active", assignedBy: "self" })
+        .returning();
+
+      await tx
+        .update(positionsTable)
+        .set({ status: "filled", updatedAt: new Date() })
+        .where(eq(positionsTable.id, locked.id));
+
+      return { pos: locked, assignment: ins };
+    }));
+  } catch (err: any) {
+    res.status(err.status ?? 500).json({ error: err.message });
     return;
   }
-
-  if (pos.status !== "open") {
-    res.status(400).json({ error: "Position is not open" });
-    return;
-  }
-
-  const [assignment] = await db
-    .insert(assignmentsTable)
-    .values({
-      positionId: pos.id,
-      subId: sub.id,
-      status: "active",
-      assignedBy: "self",
-    })
-    .returning();
-
-  await db
-    .update(positionsTable)
-    .set({ status: "filled", updatedAt: new Date() })
-    .where(eq(positionsTable.id, pos.id));
 
   await notifySubAssigned({
     subEmail: sub.email,
