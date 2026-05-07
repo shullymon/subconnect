@@ -17,6 +17,11 @@ export interface SubProfile {
   email: string;
   /** @nullable */
   phone: string | null;
+  /**
+   * Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)
+   * @nullable
+   */
+  carrier?: string | null;
   /** @nullable */
   bio: string | null;
   /** @nullable */
@@ -36,6 +41,8 @@ export interface UpsertSubProfileBody {
   lastName: string;
   email: string;
   phone?: string;
+  /** Mobile carrier for SMS gateway (e.g. att, verizon, tmobile) */
+  carrier?: string;
   bio?: string;
   imageUrl?: string;
   subjects?: string[];

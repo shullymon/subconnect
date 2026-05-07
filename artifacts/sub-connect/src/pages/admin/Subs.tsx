@@ -288,7 +288,7 @@ export default function AdminSubs() {
                         {sub.firstName} {sub.lastName}
                       </p>
                       {sub.hasSubCredential && (
-                        <BadgeCheck className="w-3.5 h-3.5 text-primary flex-shrink-0" title="Has sub credential" />
+                        <BadgeCheck className="w-3.5 h-3.5 text-primary flex-shrink-0" aria-label="Has sub credential" />
                       )}
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">

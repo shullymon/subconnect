@@ -530,6 +530,9 @@ components:
           type: string
         phone:
           type: ["string", "null"]
+        carrier:
+          type: ["string", "null"]
+          description: Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)
         bio:
           type: ["string", "null"]
         imageUrl:
@@ -578,6 +581,9 @@ components:
           type: string
         phone:
           type: string
+        carrier:
+          type: string
+          description: Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)
         bio:
           type: string
         imageUrl:

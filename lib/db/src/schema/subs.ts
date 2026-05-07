@@ -13,6 +13,7 @@ export const subsTable = pgTable("subs", {
   imageUrl: text("image_url"),
   subjects: text("subjects").array().notNull().default([]),
   hasSubCredential: boolean("has_sub_credential").notNull().default(false),
+  carrier: text("carrier"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

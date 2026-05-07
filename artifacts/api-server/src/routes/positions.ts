@@ -210,6 +210,7 @@ router.post("/positions/:id/self-assign", requireAuth, async (req, res): Promise
   await notifySubAssigned({
     subEmail: sub.email,
     subPhone: sub.phone,
+    subCarrier: sub.carrier,
     subName: `${sub.firstName} ${sub.lastName}`,
     school: pos.school,
     subject: pos.subject,

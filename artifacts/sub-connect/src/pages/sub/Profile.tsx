@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Star, X, Plus, BadgeCheck } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 
 const SUBJECTS = [
@@ -23,11 +24,23 @@ const SUBJECTS = [
   "Economics", "Psychology", "Sociology", "Geography", "Special Education",
 ];
 
+const CARRIERS = [
+  { value: "att", label: "AT&T" },
+  { value: "verizon", label: "Verizon" },
+  { value: "tmobile", label: "T-Mobile" },
+  { value: "cricket", label: "Cricket" },
+  { value: "sprint", label: "Sprint" },
+  { value: "boost", label: "Boost Mobile" },
+  { value: "metro", label: "Metro by T-Mobile" },
+  { value: "uscellular", label: "US Cellular" },
+];
+
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name required"),
   lastName: z.string().min(1, "Last name required"),
   email: z.string().email("Valid email required"),
   phone: z.string().optional(),
+  carrier: z.string().optional(),
   bio: z.string().optional(),
   imageUrl: z.string().url("Enter a valid URL").optional().or(z.literal("")),
 });
@@ -45,7 +58,7 @@ export default function SubProfile() {
 
   const form = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { firstName: "", lastName: "", email: "", phone: "", bio: "", imageUrl: "" },
+    defaultValues: { firstName: "", lastName: "", email: "", phone: "", carrier: "", bio: "", imageUrl: "" },
   });
 
   useEffect(() => {
@@ -55,6 +68,7 @@ export default function SubProfile() {
         lastName: profile.lastName,
         email: profile.email,
         phone: profile.phone ?? "",
+        carrier: profile.carrier ?? "",
         bio: profile.bio ?? "",
         imageUrl: profile.imageUrl ?? "",
       });
@@ -71,6 +85,7 @@ export default function SubProfile() {
           subjects,
           hasSubCredential,
           phone: data.phone || undefined,
+          carrier: data.carrier || undefined,
           bio: data.bio || undefined,
           imageUrl: data.imageUrl || undefined,
         },
@@ -175,6 +190,25 @@ export default function SubProfile() {
                 <div>
                   <Label htmlFor="phone" className="text-sm font-medium">Phone (for SMS)</Label>
                   <Input id="phone" data-testid="input-phone" type="tel" className="mt-1.5" placeholder="+1 (555) 000-0000" {...form.register("phone")} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm font-medium">Mobile carrier</Label>
+                  <Select
+                    value={form.watch("carrier") ?? ""}
+                    onValueChange={(v) => form.setValue("carrier", v)}
+                  >
+                    <SelectTrigger data-testid="select-carrier" className="mt-1.5">
+                      <SelectValue placeholder="Select carrier for SMS" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CARRIERS.map((c) => (
+                        <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground mt-1">Required to receive text notifications</p>
                 </div>
               </div>
               <div>

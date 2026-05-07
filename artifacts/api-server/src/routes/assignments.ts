@@ -134,6 +134,7 @@ router.post("/assignments", requireAdmin, async (req, res): Promise<void> => {
   await notifySubAssigned({
     subEmail: sub.email,
     subPhone: sub.phone,
+    subCarrier: sub.carrier,
     subName: `${sub.firstName} ${sub.lastName}`,
     school: pos.school,
     subject: pos.subject,

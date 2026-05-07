@@ -24,6 +24,10 @@ export const GetMyProfileResponse = zod.object({
   lastName: zod.string(),
   email: zod.string(),
   phone: zod.string().nullable(),
+  carrier: zod
+    .string()
+    .nullish()
+    .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
   bio: zod.string().nullable(),
   imageUrl: zod.string().nullable(),
   subjects: zod.array(zod.string()),
@@ -43,6 +47,10 @@ export const UpsertMyProfileBody = zod.object({
   lastName: zod.string(),
   email: zod.string(),
   phone: zod.string().optional(),
+  carrier: zod
+    .string()
+    .optional()
+    .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
   bio: zod.string().optional(),
   imageUrl: zod.string().optional(),
   subjects: zod.array(zod.string()).optional(),
@@ -56,6 +64,10 @@ export const UpsertMyProfileResponse = zod.object({
   lastName: zod.string(),
   email: zod.string(),
   phone: zod.string().nullable(),
+  carrier: zod
+    .string()
+    .nullish()
+    .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
   bio: zod.string().nullable(),
   imageUrl: zod.string().nullable(),
   subjects: zod.array(zod.string()),
@@ -82,6 +94,10 @@ export const ListSubsResponseItem = zod.object({
   lastName: zod.string(),
   email: zod.string(),
   phone: zod.string().nullable(),
+  carrier: zod
+    .string()
+    .nullish()
+    .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
   bio: zod.string().nullable(),
   imageUrl: zod.string().nullable(),
   subjects: zod.array(zod.string()),
@@ -108,6 +124,10 @@ export const GetSubByIdResponse = zod.object({
   lastName: zod.string(),
   email: zod.string(),
   phone: zod.string().nullable(),
+  carrier: zod
+    .string()
+    .nullish()
+    .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
   bio: zod.string().nullable(),
   imageUrl: zod.string().nullable(),
   subjects: zod.array(zod.string()),
@@ -342,6 +362,10 @@ export const SelfAssignPositionResponse = zod.object({
     lastName: zod.string(),
     email: zod.string(),
     phone: zod.string().nullable(),
+    carrier: zod
+      .string()
+      .nullish()
+      .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
     bio: zod.string().nullable(),
     imageUrl: zod.string().nullable(),
     subjects: zod.array(zod.string()),
@@ -396,6 +420,10 @@ export const ListAssignmentsResponseItem = zod.object({
     lastName: zod.string(),
     email: zod.string(),
     phone: zod.string().nullable(),
+    carrier: zod
+      .string()
+      .nullish()
+      .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
     bio: zod.string().nullable(),
     imageUrl: zod.string().nullable(),
     subjects: zod.array(zod.string()),
@@ -458,6 +486,10 @@ export const GetAssignmentResponse = zod.object({
     lastName: zod.string(),
     email: zod.string(),
     phone: zod.string().nullable(),
+    carrier: zod
+      .string()
+      .nullish()
+      .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
     bio: zod.string().nullable(),
     imageUrl: zod.string().nullable(),
     subjects: zod.array(zod.string()),
@@ -515,6 +547,10 @@ export const UpdateAssignmentResponse = zod.object({
     lastName: zod.string(),
     email: zod.string(),
     phone: zod.string().nullable(),
+    carrier: zod
+      .string()
+      .nullish()
+      .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
     bio: zod.string().nullable(),
     imageUrl: zod.string().nullable(),
     subjects: zod.array(zod.string()),
@@ -675,6 +711,10 @@ export const GetMyAssignmentsResponseItem = zod.object({
     lastName: zod.string(),
     email: zod.string(),
     phone: zod.string().nullable(),
+    carrier: zod
+      .string()
+      .nullish()
+      .describe("Mobile carrier for SMS gateway (e.g. att, verizon, tmobile)"),
     bio: zod.string().nullable(),
     imageUrl: zod.string().nullable(),
     subjects: zod.array(zod.string()),
