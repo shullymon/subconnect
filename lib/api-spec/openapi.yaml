@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Substitute teacher management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: subs
+    description: Substitute teacher operations
+  - name: positions
+    description: Job position operations
+  - name: assignments
+    description: Assignment operations
+  - name: ratings
+    description: Rating operations
+  - name: availability
+    description: Availability operations
+  - name: admin
+    description: Admin operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,475 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Sub Profile ────────────────────────────────────────────────────────────
+  /subs/me:
+    get:
+      operationId: getMyProfile
+      tags: [subs]
+      summary: Get the current sub's profile
+      responses:
+        "200":
+          description: Sub profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubProfile"
+        "404":
+          description: Not found
+    put:
+      operationId: upsertMyProfile
+      tags: [subs]
+      summary: Create or update the current sub's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertSubProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubProfile"
+
+  /subs:
+    get:
+      operationId: listSubs
+      tags: [subs]
+      summary: List all subs (admin only)
+      parameters:
+        - in: query
+          name: available
+          schema:
+            type: boolean
+        - in: query
+          name: subject
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of subs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubProfile"
+
+  /subs/{id}:
+    get:
+      operationId: getSubById
+      tags: [subs]
+      summary: Get a sub by ID (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sub profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubProfile"
+        "404":
+          description: Not found
+
+  # ─── Availability ───────────────────────────────────────────────────────────
+  /subs/me/availability:
+    get:
+      operationId: getMyAvailability
+      tags: [availability]
+      summary: Get availability for current sub
+      responses:
+        "200":
+          description: Availability entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Availability"
+    post:
+      operationId: setMyAvailability
+      tags: [availability]
+      summary: Set availability for current sub (replaces all)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetAvailabilityBody"
+      responses:
+        "200":
+          description: Updated availability
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Availability"
+
+  /subs/{id}/availability:
+    get:
+      operationId: getSubAvailability
+      tags: [availability]
+      summary: Get availability for a specific sub (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Availability entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Availability"
+
+  # ─── Positions ──────────────────────────────────────────────────────────────
+  /positions:
+    get:
+      operationId: listPositions
+      tags: [positions]
+      summary: List all open positions
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [open, filled, cancelled]
+        - in: query
+          name: subject
+          schema:
+            type: string
+        - in: query
+          name: date
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Position"
+    post:
+      operationId: createPosition
+      tags: [positions]
+      summary: Create a new position (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePositionBody"
+      responses:
+        "201":
+          description: Created position
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Position"
+
+  /positions/{id}:
+    get:
+      operationId: getPosition
+      tags: [positions]
+      summary: Get a position by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Position
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Position"
+        "404":
+          description: Not found
+    patch:
+      operationId: updatePosition
+      tags: [positions]
+      summary: Update a position (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePositionBody"
+      responses:
+        "200":
+          description: Updated position
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Position"
+    delete:
+      operationId: deletePosition
+      tags: [positions]
+      summary: Delete/cancel a position (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /positions/{id}/self-assign:
+    post:
+      operationId: selfAssignPosition
+      tags: [positions]
+      summary: Sub self-assigns to an open position
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+        "400":
+          description: Position not available or conflict
+
+  # ─── Assignments ────────────────────────────────────────────────────────────
+  /assignments:
+    get:
+      operationId: listAssignments
+      tags: [assignments]
+      summary: List assignments (admin sees all, sub sees own)
+      parameters:
+        - in: query
+          name: subId
+          schema:
+            type: integer
+        - in: query
+          name: positionId
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, completed, cancelled]
+      responses:
+        "200":
+          description: List of assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignment"
+    post:
+      operationId: createAssignment
+      tags: [assignments]
+      summary: Admin assigns a sub to a position
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssignmentBody"
+      responses:
+        "201":
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /assignments/{id}:
+    get:
+      operationId: getAssignment
+      tags: [assignments]
+      summary: Get assignment by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Assignment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAssignment
+      tags: [assignments]
+      summary: Update assignment status (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAssignmentBody"
+      responses:
+        "200":
+          description: Updated assignment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+    delete:
+      operationId: cancelAssignment
+      tags: [assignments]
+      summary: Cancel an assignment (admin only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Cancelled
+
+  # ─── Ratings ────────────────────────────────────────────────────────────────
+  /ratings:
+    post:
+      operationId: createRating
+      tags: [ratings]
+      summary: Rate a sub for a completed assignment (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRatingBody"
+      responses:
+        "201":
+          description: Rating created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rating"
+
+  /ratings/sub/{subId}:
+    get:
+      operationId: getSubRatings
+      tags: [ratings]
+      summary: Get all ratings for a sub
+      parameters:
+        - in: path
+          name: subId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ratings for sub
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Rating"
+
+  # ─── Dashboard / Wow endpoints ───────────────────────────────────────────────
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Admin dashboard summary (counts, recent activity)
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /admin/subs-by-subject:
+    get:
+      operationId: getSubsBySubject
+      tags: [admin]
+      summary: Count of available subs grouped by subject
+      responses:
+        "200":
+          description: Subs by subject
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectCount"
+
+  /admin/assignment-history:
+    get:
+      operationId: getAssignmentHistory
+      tags: [admin]
+      summary: Full assignment history with sub and position details
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Assignment history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AssignmentHistory"
+
+  /subs/me/assignments:
+    get:
+      operationId: getMyAssignments
+      tags: [subs]
+      summary: Get current sub's assignment history
+      responses:
+        "200":
+          description: My assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignment"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +515,391 @@ components:
       required:
         - status
 
+    SubProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        subjects:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        averageRating:
+          type: ["number", "null"]
+        totalRatings:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - clerkUserId
+        - firstName
+        - lastName
+        - email
+        - phone
+        - bio
+        - imageUrl
+        - subjects
+        - isActive
+        - averageRating
+        - totalRatings
+        - createdAt
+        - updatedAt
+
+    UpsertSubProfileBody:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        bio:
+          type: string
+        imageUrl:
+          type: string
+        subjects:
+          type: array
+          items:
+            type: string
+      required:
+        - firstName
+        - lastName
+        - email
+
+    Availability:
+      type: object
+      properties:
+        id:
+          type: integer
+        subId:
+          type: integer
+        dayOfWeek:
+          type: ["integer", "null"]
+          description: 0=Sun, 1=Mon, ... 6=Sat (null if specific date)
+        specificDate:
+          type: ["string", "null"]
+          description: ISO date string for specific date availability
+        isAvailable:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+      required:
+        - id
+        - subId
+        - dayOfWeek
+        - specificDate
+        - isAvailable
+        - notes
+
+    SetAvailabilityBody:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              dayOfWeek:
+                type: ["integer", "null"]
+              specificDate:
+                type: ["string", "null"]
+              isAvailable:
+                type: boolean
+              notes:
+                type: ["string", "null"]
+            required:
+              - isAvailable
+      required:
+        - entries
+
+    Position:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        school:
+          type: string
+        subject:
+          type: string
+        gradeLevel:
+          type: ["string", "null"]
+        date:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [open, filled, cancelled]
+        createdAt:
+          type: string
+        assignedSubId:
+          type: ["integer", "null"]
+        assignedSubName:
+          type: ["string", "null"]
+      required:
+        - id
+        - title
+        - school
+        - subject
+        - gradeLevel
+        - date
+        - startTime
+        - endTime
+        - description
+        - status
+        - createdAt
+        - assignedSubId
+        - assignedSubName
+
+    CreatePositionBody:
+      type: object
+      properties:
+        title:
+          type: string
+        school:
+          type: string
+        subject:
+          type: string
+        gradeLevel:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        description:
+          type: string
+      required:
+        - title
+        - school
+        - subject
+        - date
+        - startTime
+        - endTime
+
+    UpdatePositionBody:
+      type: object
+      properties:
+        title:
+          type: string
+        school:
+          type: string
+        subject:
+          type: string
+        gradeLevel:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, filled, cancelled]
+
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: integer
+        positionId:
+          type: integer
+        subId:
+          type: integer
+        status:
+          type: string
+          enum: [active, completed, cancelled]
+        assignedAt:
+          type: string
+        assignedBy:
+          type: ["string", "null"]
+          description: "self-assigned or admin clerk user id"
+        notes:
+          type: ["string", "null"]
+        position:
+          $ref: "#/components/schemas/Position"
+        sub:
+          $ref: "#/components/schemas/SubProfile"
+      required:
+        - id
+        - positionId
+        - subId
+        - status
+        - assignedAt
+        - assignedBy
+        - notes
+        - position
+        - sub
+
+    CreateAssignmentBody:
+      type: object
+      properties:
+        positionId:
+          type: integer
+        subId:
+          type: integer
+        notes:
+          type: string
+      required:
+        - positionId
+        - subId
+
+    UpdateAssignmentBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, completed, cancelled]
+        notes:
+          type: string
+
+    Rating:
+      type: object
+      properties:
+        id:
+          type: integer
+        assignmentId:
+          type: integer
+        subId:
+          type: integer
+        school:
+          type: string
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - assignmentId
+        - subId
+        - school
+        - stars
+        - comment
+        - createdAt
+
+    CreateRatingBody:
+      type: object
+      properties:
+        assignmentId:
+          type: integer
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+      required:
+        - assignmentId
+        - stars
+
+    AdminDashboard:
+      type: object
+      properties:
+        totalSubs:
+          type: integer
+        activeSubs:
+          type: integer
+        openPositions:
+          type: integer
+        filledPositions:
+          type: integer
+        totalAssignments:
+          type: integer
+        recentAssignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssignmentHistory"
+        upcomingPositions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Position"
+      required:
+        - totalSubs
+        - activeSubs
+        - openPositions
+        - filledPositions
+        - totalAssignments
+        - recentAssignments
+        - upcomingPositions
+
+    SubjectCount:
+      type: object
+      properties:
+        subject:
+          type: string
+        count:
+          type: integer
+      required:
+        - subject
+        - count
+
+    AssignmentHistory:
+      type: object
+      properties:
+        id:
+          type: integer
+        positionId:
+          type: integer
+        subId:
+          type: integer
+        status:
+          type: string
+        assignedAt:
+          type: string
+        subName:
+          type: string
+        school:
+          type: string
+        subject:
+          type: string
+        date:
+          type: string
+        rating:
+          type: ["integer", "null"]
+      required:
+        - id
+        - positionId
+        - subId
+        - status
+        - assignedAt
+        - subName
+        - school
+        - subject
+        - date
+        - rating
